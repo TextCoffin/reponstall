@@ -1,51 +1,100 @@
-#!/bin/bash 
-# script ver 1.4br
+#!/bin/bash
 
-#check directory
-SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-
-if [ -f "$SCRIPT_DIR/install.sh" ]; then
-	source "$SCRIPT_DIR/install.sh"
+#LITERALLY CHECK do you have vxwm
+if [ -d ~/vxwm ]; then
+	cd ~/vxwm || exit 1
 else
-	echo "error - install.sh not found"
-	exit 1
+	echo "you dont have vxwm OwO"
 fi
 
-export INSTALL_OPTIONAL_PKGS
+
+# for speed
+rm_mv() {
+	rm -rf config.h
+	mv ~/vxwm/vxwm-keybinds-config/config.h ~/vxwm
+}
 
 
-if [ -f /etc/os-release ]; then 
-	source /etc/os-release #импорт переменных
-        
-	case "$ID" in #переменая содержит короткое название дистро
-                ubuntu|debian)
-                echo "starting debian installation"
-		bash "$SCRIPT_DIR/packages/debian_install.sh"
-                ;;
-        	arch)
-                echo "starting arch installation"
-		bash "$SCRIPT_DIR/packages/arch_stall.sh"
-                ;;
-		opensuse*|suse)
-		echo "starting opensuse installation"
-		bash "$SCRIPT_DIR/packages/opensuse_stall.sh"
-		;;
-	*)
-		
-		#backup for ID
-		if [[ "$ID_LIKE" == "suse" ]]; then
-	   		 bash "$SCRIPT_DIR/opensuse_stall.sh"
-		elif [[ "$ID_LIKE" == "debian" ]]; then
-			bash "$SCRIPT_DIR/debian_install.sh"
-		else
-		echo "script dont supporting this distro, im srry"
-                exit 1
-		fi
-		;;
+#SAVE
+read -p "do you want save your config.h? (Y/n): " answer
+case "$answer" in
+	[yY]* | "" )
+	echo "y"
+BACKUP_NAME="config$(date +'%Y_%d%m_%H%M%S').h"
 
+if [ -d save/ ]; then
+	mv config.h save/$BACKUP_NAME
+else
+	mkdir save
+	mv config.h save/$BACKUP_NAME
+fi
+	;;
+	[nN]* )
+	echo "n" || exit 1
+	;;
+	* )
+	echo "invalid type"
+	exit 0
+	;;
 esac
 
-else
-        echo "os-release doesnt exists, ur system is okay?"
-	exit 1
-fi
+# OwO
+
+echo "what do you want to install?"
+echo "main or custom(more content)"
+read -p "(m/C): " answer
+case "$answer" in
+	[mM]* )
+	echo "m"
+# MAIN INSTALLATION
+git clone https://github.com/TextCoffin/vxwm-keybinds-config.git
+rm_mv
+	echo "main installed!"
+	;;
+	[cC]* | "" )
+
+# CUSTOM INSTALLATION
+git clone -b custom https://github.com/TextCoffin/vxwm-keybinds-config.git
+rm_mv
+mv ~/vxwm/vxwm-keybinds-config/custom ~/vxwm
+	echo "custom installed!"
+	;;
+	* )
+	echo "invalid type"
+	;;
+esac
+
+# SUCCESS
+rm -rf ~/vxwm/vxwm-keybinds-config
+sudo make clean install
+echo "keybinds for vxwm installation succsessful!"
+
+
+# VCOMPMGR
+read -p "do you wanna install vcompmgr? (y/N): " answer
+case "$answer" in
+	[yY]* )
+	echo "y"
+
+git clone https://codeberg.org/wh1tepearl/vcompmgr.git
+cd vcompmgr/
+make
+sudo make install
+
+INSTALL_OPTIONAL_PKGS="yes"
+	echo "vcompmgr installed!"
+	;;
+	[nN]* | "")
+	echo "N (recomended)" || INSTALL_OPTIONAL_PKGS="no" || exit 1
+	;;
+	* )
+	echo "invalid type"
+	exit 0
+	;;
+esac
+
+
+#yeah
+
+echo "SUCCESS"
+

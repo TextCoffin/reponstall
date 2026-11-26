@@ -6,5 +6,5 @@ else
 	echo "skip..."
 fi
 
-sudo pacman -S dmenu xclip maim playerctl kitty wmctrl xdotool imagemagick
+sudo pacman -Sy dmenu xclip maim playerctl kitty wmctrl xdotool imagemagick
 
