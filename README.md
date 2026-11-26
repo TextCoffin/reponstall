@@ -1,5 +1,6 @@
 # Reponstall 
 the project is still under development :c
+
 made for a comfortable installation <3
 
 ## Installation
@@ -12,6 +13,8 @@ cd ~/reponstall
 ```bash
 ./install.sh
 ```
+
+Theres a different script for NixOS but it doesnt work yet :c
 
 ## Related links
 [detailed guide for nixOS](https://github.com/prizduk/vxwm-on-NixOS)

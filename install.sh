@@ -1,48 +1,57 @@
 #!/bin/bash 
-# script ver 1.4br
+# script ver 1.6
 
-#check directory
+# Check the directory
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 
-if [ -f "$SCRIPT_DIR/install.sh" ]; then
-	source "$SCRIPT_DIR/install.sh"
+# For color output
+if [ -f "$SCRIPT_DIR/misc/decorations.sh" ]; then
+    source "$SCRIPT_DIR/misc/decorations.sh"
 else
-	echo "error - install.sh not found"
+    echo "error - decorations.sh not found!"
+    exit 1
+fi
+# Main installation script
+if [ -f "$SCRIPT_DIR/packages/hyperscript.sh" ]; then
+	source "$SCRIPT_DIR/packages/hyperscript.sh"
+else
+	error "error - hyperscript.sh not found!"
 	exit 1
 fi
 
 export INSTALL_OPTIONAL_PKGS
 
+banner
 
 if [ -f /etc/os-release ]; then 
 	source /etc/os-release # variable import
         
 	case "$ID" in # this variable holds a short distro name
                 ubuntu|debian)
-                echo "starting debian installation"
-		bash "$SCRIPT_DIR/packages/debian_stall.sh"
+                purpleoutput "starting debian installation"
+		bash "$SCRIPT_DIR/packages/distro-specific/debian_stall.sh"
                 ;;
     arch)
-                echo "starting arch installation"
-		bash "$SCRIPT_DIR/packages/arch_stall.sh"
+                purpleoutput "starting arch installation"
+		bash "$SCRIPT_DIR/packages/distro-specific/arch_stall.sh"
                 ;;
 		opensuse*|suse)
-		            echo "starting opensuse installation"
-		bash "$SCRIPT_DIR/packages/opensuse_stall.sh"
+		            purpleoutput "starting opensuse installation"
+		bash "$SCRIPT_DIR/packages/distro-specific/opensuse_stall.sh"
 		            ;;
     void)
-                echo "starting void installation"
-    bash "$SCRIPT_DIR/packages/void_stall.sh" # UwU
+                purpleoutput "starting void installation"
+    bash "$SCRIPT_DIR/packages/distro-specific/void_stall.sh" # UwU
                 ;;
 	*)
 		
 		# backup for ID
 		if [[ "$ID_LIKE" == "suse" ]]; then
-	   		 bash "$SCRIPT_DIR/opensuse_stall.sh"
+	   		 bash "$SCRIPT_DIR/packages/distro-specific/opensuse_stall.sh"
 		elif [[ "$ID_LIKE" == "debian" ]]; then
-			bash "$SCRIPT_DIR/debian_stall.sh"
+			bash "$SCRIPT_DIR/packages/distro-specific/debian_stall.sh"
 		else
-		echo "script doesn't support this distro, im sorry, please create an issue on Github"
+		error "script doesn't support this distro, im sorry, please create an issue on Github"
                 exit 1
 		fi
 		;;
@@ -50,6 +59,6 @@ if [ -f /etc/os-release ]; then
 esac
 
 else
-        echo "os-release doesnt exists, is your system okay?"
+        error "os-release doesnt exists, is your system okay?"
 	exit 1
 fi
