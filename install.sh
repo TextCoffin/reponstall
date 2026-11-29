@@ -43,6 +43,10 @@ if [ -f /etc/os-release ]; then
                 purpleoutput "starting void installation"
     bash "$SCRIPT_DIR/packages/distro-specific/void_stall.sh" # UwU
                 ;;
+    gentoo)
+                purpleoutput "starting gentoo installation"
+    bash "$SCRIPT_DIR/packages/distro-specific/gentoo_stall.sh"
+                ;;
 	*)
 		
 		# backup for ID
